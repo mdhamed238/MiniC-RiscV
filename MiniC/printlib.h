@@ -6,9 +6,12 @@
  */
 
 typedef char * string;
+/* bool, true and false are keywords since C23 (default in recent GCC). */
+#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
 typedef int bool;
 static const int true = 1;
 static const int false = 0;
+#endif
 
 void print_int(int);
 void println_int(int);
