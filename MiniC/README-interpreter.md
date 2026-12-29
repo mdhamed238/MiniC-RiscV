@@ -28,3 +28,7 @@ My implementation is an abstract representation of the ANTLR grammar for MiniC l
 
 - `continue` restarts the innermost `for` loop and ignores `while` loops, as required by the lab 5 specification.
 - `&&` and `||` always evaluate both operands (no short-circuit), as in the provided interpreter: `x != 0 && 10 / x > 1` stops with "Division by 0" when `x` is 0.
+
+# Known bugs
+
+- Integer `/` and `%` can be wrong when the dividend exceeds 2^53 in absolute value, because the quotient goes through a Python float: `9007199254740993 / 1` gives `9007199254740992`. The generated RISC-V code uses 64-bit integer division and gives the exact result.
