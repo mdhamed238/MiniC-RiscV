@@ -22,8 +22,9 @@ The main objective was to cover as many test cases as possible to make sure that
 # Design choices
 
 I attentively followed the instructions of the Labwork and i was able to quickly understand what must be done and how it should be.
-My implementation is an abstract representation of the ANTLR grammar for MiniC language. Thus, there is no known limitations since the test coverage is 100% with 100% success.
+My implementation is an abstract representation of the ANTLR grammar for MiniC language.
 
-# Known bugs
+# Semantic choices that differ from C
 
-There are no limitations or bugs by the time you are reading this document. Any suggestions are highly welcome :D
+- `continue` restarts the innermost `for` loop and ignores `while` loops, as required by the lab 5 specification.
+- `&&` and `||` always evaluate both operands (no short-circuit), as in the provided interpreter: `x != 0 && 10 / x > 1` stops with "Division by 0" when `x` is 0.
