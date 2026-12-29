@@ -10,6 +10,10 @@ from collections import deque
 MINIC_VALUE = int | str | bool | float | List['MINIC_VALUE']
 
 
+class ContinueSignal(Exception):
+    """Raised by a continue statement, caught by the most nested for loop."""
+
+
 class MiniCInterpretVisitor(MiniCVisitor):
 
     _memory: Dict[str, MINIC_VALUE]
@@ -17,7 +21,6 @@ class MiniCInterpretVisitor(MiniCVisitor):
     def __init__(self):
         self._memory = dict()  # store all variable ids and values.
         self.has_main = False
-        self.has_continue_stat = False
 
     # visitors for variable declarations
 
@@ -209,23 +212,16 @@ class MiniCInterpretVisitor(MiniCVisitor):
             if ctx.expr() is not None and not self.visit(ctx.expr()):
                 break
 
-            self.has_continue_stat = False
-            block = ctx.do_block.block()
-            
-            if block is not None:
-                for stat in block.stat():
-                    self.visit(stat)
-                    if self.has_continue_stat:
-                        break
-            else:
-                stat = ctx.do_block.stat()
-                self.visit(stat)
+            try:
+                self.visit(ctx.do_block)
+            except ContinueSignal:
+                pass  # Skip the rest of the body, but still run iter_assign.
 
             if ctx.iter_assign is not None:
                 self.visit(ctx.iter_assign)
 
-    def visitContinueStat(self, ctx):
-        self.has_continue_stat = True
+    def visitContinueStat(self, ctx) -> None:
+        raise ContinueSignal()
 
     # TOPLEVEL
 
